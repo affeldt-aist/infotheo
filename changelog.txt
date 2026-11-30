@@ -1,7 +1,8 @@
--------------------
-from 0.9.9 to 0.9.10??
--------------------
+--------------------
+from 0.9.9 to 0.9.10
+--------------------
 
+* compatibility release (with MathComp 1.20.0)
 * deprecated
 - file coqRE.v (lemmas R1E, R0E, coqRE)
 
