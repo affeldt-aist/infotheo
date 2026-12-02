@@ -122,6 +122,15 @@
           micromega-plugin.job = false;
       };
     in {
+      "9.1-mc26-analysis120".rocqPackages = {
+        rocq-core.override.version = "9.1";
+        rocq-core.job = false;
+        coq.override.version = "9.1";
+        coq.job = false;
+        mathcomp.override.version = "2.6.0";
+        mathcomp-analysis.override.version = "1.20.0";
+        mathcomp-finmap.override.version = "2.2.4";
+      };
       "9.1".rocqPackages = common-bundle // {
         rocq-core.override.version = "9.1";
         rocq-core.job = false;
