@@ -1820,7 +1820,7 @@ Lemma cPr_ge0 E F : 0 <= `Pr_[E | F].
 Proof.
 rewrite /cPr; have [PF0|PF0] := eqVneq (Pr d F) 0.
   by rewrite setIC (Pr_domin_setI _ PF0) mul0r.
-by rewrite divr_ge0.
+by rewrite divr_ge0 ?Pr_ge0.
 Qed.
 Local Hint Resolve cPr_ge0 : core.
 

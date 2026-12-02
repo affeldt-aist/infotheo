@@ -767,7 +767,7 @@ apply: (@le_lt_trans _ _ (epsilon0 + k%:R *
   by case: Hn => _ [_ []].
 apply: (@le_lt_trans _ _ (epsilon0 +
     #| M |%:R * 2 `^ (- n%:R * (`I(P, W ) - 3 * epsilon0)))).
-  rewrite lerD2l ler_pM //. by rewrite card_ord ler_nat.
+  rewrite lerD2l ler_pM ?Pr_ge0 //. by rewrite card_ord ler_nat.
   exact: non_typical_sequences.
 apply: (@lt_trans _ _ (epsilon0 + epsilon0)); last by case: Hepsilon0 => ? [? ?]; lra.
 rewrite ltrD2l.
