@@ -356,7 +356,7 @@ Qed.
 
 End probability.
 Arguments total_prob {_} _ {_} _ _.
-Global Hint Resolve Pr_ge0 : core.
+Hint Extern 0 (is_true (@Order.le _ _ 0%R (Pr _ _))) => (apply: Pr_ge0) : core.
 #[deprecated(since="infotheo 0.7.2", note="renamed to `Pr_setC`")]
 Notation Pr_of_cplt := Pr_setC(only parsing).
 #[deprecated(since="infotheo 0.7.2", note="renamed to `le_Pr_setU`")]
@@ -1820,7 +1820,7 @@ Lemma cPr_ge0 E F : 0 <= `Pr_[E | F].
 Proof.
 rewrite /cPr; have [PF0|PF0] := eqVneq (Pr d F) 0.
   by rewrite setIC (Pr_domin_setI _ PF0) mul0r.
-by rewrite divr_ge0 ?Pr_ge0.
+by rewrite divr_ge0.
 Qed.
 Local Hint Resolve cPr_ge0 : core.
 
@@ -2910,24 +2910,22 @@ End weak_law_of_large_numbers.
 
 (** wip: *)
 Section vector_of_RVs.
-Context {R : realType}.
-Variables (U : finType) (P : R.-fdist U).
-Variables (A : finType) (n : nat) (X : 'rV[{RV P -> A}]_n).
+Context {R : realType} (U : finType) (P : R.-fdist U) (A : finType) (n : nat)
+  (X : 'rV[{RV P -> A}]_n).
 Local Open Scope ring_scope.
 Local Open Scope vec_ext_scope.
 Definition RVn : {RV P -> 'rV[A]_n} := fun x => \row_(i < n) (X ``_ i) x.
 End vector_of_RVs.
 
 Section prob_chain_rule.
-Context {R : realType}.
-Variables (U : finType) (P : R.-fdist U) (A : finType).
+Context {R : realType} (U : finType) (P : R.-fdist U) (A : finType).
 Local Open Scope vec_ext_scope.
 
 Lemma prob_chain_rule : forall (n : nat) (X : 'rV[{RV P -> A}]_n.+1) x,
   `Pr[ (RVn X) = x ] =
   \prod_(i < n.+1)
     if i == ord0 then
-      `Pr[ (X ``_ ord0) = (x ``_ ord0)   ]
+      `Pr[ (X ``_ ord0) = (x ``_ ord0) ]
     else
       `Pr[ (X ``_ i) = (x ``_ i) |
         (RVn (row_drop (inord (n - i.+1)) X)) = (row_drop (inord (n - i.+1)) x) ].
