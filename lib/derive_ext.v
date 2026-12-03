@@ -204,7 +204,9 @@ Arguments near_eq_is_derive [d R V W] f g [a].
 
 Section derivable_monotone.
 
-(* TODO: might be subsumed by lemmas in derive.v (MathComp-Analysis 1.9.0) *)
+(* close to gtr0_derive1_lt in MathComp-Analysis (derive.v);
+   but this can handle cases with +-oo boundaries *)
+(* TODO: generalize gtr0_derive1_lt to subsume this (using the interior operator?) *)
 Lemma derivable1_mono [R : realType] (a b : itv_bound R) (f : R -> R) (x y : R) :
   x \in Interval a b -> y \in Interval a b ->
   {in Interval a b, forall x, derivable f x 1} ->
@@ -228,7 +230,7 @@ have[z xzy ->]:= MVT xy HMVT0 HMVT1.
 by rewrite mulr_gt0// ?df_pos// subr_gt0.
 Qed.
 
-(* TODO: might be subsumed by lemmas in derive.v (MathComp-Analysis 1.9.0) *)
+(* similar; corresponds to ger0_derive1_le *)
 Lemma derivable1_homo [R : realType] (a b : itv_bound R) (f : R -> R) (x y : R) :
   x \in Interval a b -> y \in Interval a b ->
   {in Interval a b, forall x, derivable f x 1} ->
@@ -254,3 +256,100 @@ by rewrite mulr_ge0// ?df_nneg// subr_ge0 ltW.
 Qed.
 
 End derivable_monotone.
+
+(* TODO: upstream *)
+Section is_deriveEZ1.
+Context {R : realFieldType} (V := R)
+  {d : filter_display} {W : normedModType d R}.
+Implicit Types (a v : V) (f : V -> W) (df : W).
+Local Open Scope classical_set_scope.
+
+Lemma derivable_diff f (x v : V) :
+  v != 0 -> derivable f x v -> differentiable f x.
+Proof.
+move=> v0 /derivable1P /derivable1_diffP.
+set F := (F in differentiable F 0).
+move=> H.
+rewrite (_ : f = F \o (fun h => (h - x) / v)).
+  rewrite /F; apply: boolp.funext => a /=.
+  by rewrite -mulr_regl -mulrA mulVf// mulr1 subrK.
+apply: differentiable_comp => //.
+by rewrite subrr mul0r.
+Qed.
+
+(* TODO: W for weakening or widening, not sure this is good naming *)
+Lemma derivable1W f (x v : V) :
+  derivable f x 1 -> derivable f x v.
+Proof. by move/derivable1_diffP; exact: diff_derivable. Qed.
+Arguments derivable1W {f x}.
+
+Lemma derivable1WP f (x v : V) :
+  v != 0 -> derivable f x v <-> derivable f x 1.
+Proof.
+move=> v0; split.
+  by move/(derivable_diff v0)/derivable1_diffP.
+exact: derivable1W.
+Qed.
+
+(* TODO: upstream? *)
+#[local]
+Lemma eqr_scaleVrZr : forall [F : fieldType] [V : lmodType F] [x y : V] [z : F],
+    z != 0 -> z^-1 *: y = x <-> y = z *: x.
+Proof.
+move=> ????? z0.
+rewrite !(rwP eqP).
+rewrite -[in X in X <-> _](inj_eq (scalerI z0)).
+by rewrite scalerA divff// scale1r.
+Qed.
+
+(* TODO: better name? *)
+Lemma deriveEZ1 a v f :
+  v != 0 ->
+  derivable f a 1 ->
+  derive f a v = v *: derive f a 1.
+Proof.
+move=> v0 /[dup] f_derivable1 /(derivable1W v) f_derivable.
+have V0 : v^-1 != 0 by rewrite invr_eq0.
+rewrite -eqr_scaleVrZr//.
+rewrite /derive/=.
+rewrite -limZl_tmp//.
+rewrite scalerfctE.
+under [F in fmap F]boolp.funext => h.
+  rewrite scalerA -invfM.
+  rewrite -mulr_regl mulrC -[in X in f X](scaler1 (h * v)).
+  over.
+apply: cvg_lim => //.
+set F := (F in lim (fmap F _)).
+set Fv := (Fv in fmap Fv).
+rewrite (_ : Fv = F \o ( *%R^~ v)); first by [].
+have : x * v @[x --> 0^'] `=>` 0^'.
+  move=> X/= -[] e/= e0 bX.
+  exists (e * `|v|^-1) => //=.
+    by rewrite divr_gt0// normr_gt0.
+  move=> x/=.
+  rewrite sub0r normrN ltr_pdivlMr ?normr_gt0// -normrM => xve x0.
+  apply: bX => //=; first by rewrite sub0r normrN.
+  by rewrite mulf_neq0.
+move/cvg_comp; apply.
+exact: f_derivable1.
+Qed.
+
+(* TODO: better name *)
+Lemma is_deriveEZ1 a v f df :
+  v != 0 ->
+  is_derive a v f df = is_derive a 1 f (v^-1 *: df).
+Proof.
+move=> v0.
+apply: boolp.propext; split; last first.
+  case=> /[dup] f_derivable1 /(derivable1W v) f_derivable.
+  move/esym; rewrite eqr_scaleVrZr// => ->.
+  split => //.
+  by rewrite deriveEZ1.
+case.
+move=> /[dup] f_derivable /(derivable1WP _ _ v0) f_derivable1.
+move<-; split => ////.
+rewrite -eqr_scaleVrZr ?invr_eq0// invrK.
+by rewrite -deriveEZ1.
+Qed.
+
+End is_deriveEZ1.

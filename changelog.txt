@@ -6,6 +6,11 @@ from 0.9.9 to 0.9.10
 * deprecated
 - file coqRE.v (lemmas R1E, R0E, coqRE)
 
+* added
+- in derive_ext.v
+  + derivable_diff, derivable1W, derivable1WP
+    deriveEZ1, is_deriveEZ1
+
 -------------------
 from 0.9.8 to 0.9.9
 -------------------

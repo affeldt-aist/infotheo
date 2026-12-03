@@ -84,29 +84,6 @@ End pinsker_fun_def.
 Section pinsker_function_analysis.
 Variable R : realType.
 
-Lemma derivable_pinsker_fun (p c v : R) : 0 < p < 1 ->
-  {in [pred q | 0 < q < 1], forall q, derivable (pinsker_fun p c) q v}.
-Proof.
-move=> /andP [H0p Hp1] /= q /[!inE] /andP [Hq1 Hq2].
-apply: diff_derivable.
-rewrite /pinsker_fun.
-apply: differentiableB; last by [].
-apply: differentiableD.
-  apply: differentiableM; first by [].
-  apply: differentiable_comp.
-    apply: differentiableM; first by [].
-    by apply: differentiableV; rewrite // gt_eqF.
-  apply: differentiable_Log=> //.
-  exact: divr_gt0.
-apply: differentiableM; first by [].
-apply: differentiable_comp.
-  apply: differentiableM=> //.
-  apply: differentiableV=> //.
-  lra.
-apply: differentiable_Log=> //.
-by apply: divr_gt0; lra.
-Qed.
-
 Lemma is_derive1_pinsker_fun
   (p : R) (Hp : 0 < p < 1) (c q : R) (Hq : 0 < q < 1) :
   is_derive q 1 (pinsker_fun p c) (pinsker_fun' p c q).
@@ -114,13 +91,9 @@ Proof.
 case/andP: Hp => Hp1 Hp2.
 case/andP: Hq => Hq1 Hq2.
 rewrite /pinsker_fun /pinsker_fun'.
-under [F in is_derive _ _ F]boolp.funext=> x.
-  rewrite -sqrrN opprB.
-  rewrite (_ : (x - p) ^+ 2 = ((fun x => x - p) ^+ 2) x); first by [].
-  over.
 rewrite mulrBr; apply: is_deriveB=> /=; last first.
   apply: is_deriveZ_eq.
-  rewrite expr1 -!mulr_regl.
+  rewrite -!mulr_regl.
   ring.
 rewrite (_ : q - p = p * (- (1 - q)) + (1 - p) * q ); first by ring.
 have l2n0 : ln 2 != 0 :> R by exact: ln2_neq0.
@@ -133,13 +106,22 @@ rewrite mulrDl; apply: is_deriveD=> /=.
   apply: is_derive1_LogfM_eq=> //.
   - by apply: is_deriveV; rewrite gt_eqF.
   - by rewrite invr_gt0.
-  - by rewrite mulr_algl -mulr_regl; field.  (* Remove "by " and "; do ?[apply/andP; split]" when requiring MathComp >= 2.6.0 *)
+  - by rewrite mulr_algl -mulr_regl; field.
 rewrite -!mulrA; apply: is_deriveZ=> /=.
 rewrite invfM mulrA mulfV ?gt_eqF//.
 apply: is_derive1_LogfM_eq=> //=.
 - by rewrite subr_gt0.
 - by rewrite invr_gt0 subr_gt0.
-- by rewrite -mulr_regl; field; do ?[apply/andP; split].  (* Remove "by " and "; do ?[apply/andP; split]" when requiring MathComp >= 2.6.0 *)
+- by rewrite -mulr_regl; field.
+Qed.
+
+Lemma derivable_pinsker_fun (p c v : R) : 0 < p < 1 ->
+  {in [pred q | 0 < q < 1], forall q, derivable (pinsker_fun p c) q v}.
+Proof.
+move=> p01 /= q /[!inE] q01.
+have [->|v0] := eqVneq v 0; first exact: derivable0.
+apply/(derivable1WP _ _ v0).
+by have [] := is_derive1_pinsker_fun p01 c q01.
 Qed.
 
 Lemma derive1_pinsker_fun (p : R) (Hp : 0 < p < 1) c q (Hq : 0 < q < 1) :
@@ -167,7 +149,7 @@ apply: is_deriveB.
   apply: is_deriveN_eq; first by apply: is_derive1_Logf=> //; rewrite subr_gt0.
   have l2n0 : ln 2 != 0 :> R by rewrite ln2_neq0.
   have oqn0 : 1 - q != 0 by rewrite subr_eq0 gt_eqF.
-  by field; do ?[apply/andP; split].  (* Remove "by " and "; do ?[apply/andP; split]" when requiring MathComp >= 2.6.0 *)
+  by field.
 have->: 8 * c = 4 * c * 2 by ring.
 apply: is_deriveZ_eq.
 by rewrite -!mulr_regr; ring.
